@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --bg-grad-1: #a18cd1;
+            --bg-grad-2: #fbc2eb;
+            --error: #ff4757;
+            --text-dark: #2d3436;
+            --text-light: #f5f6fa;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            
+            /* multicolor results */
+            --res-years: #ff7675;
+            --res-months: #0984e3;
+            --res-days: #00b894;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-dark);
+            margin-bottom: 30px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 15px;
+        }
+
+        input[type="date"] {
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #dfe6e9;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            color: #2d3436;
+            background-color: #fff;
+        }
+
+        input[type="date"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+            font-weight: 500;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-calc {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        .btn-calc:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn-calc:active {
+            transform: translateY(1px);
+        }
+
+        .btn-reset {
+            background: #f1f2f6;
+            color: var(--text-dark);
+        }
+
+        .btn-reset:hover {
+            background: #dfe4ea;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-reset:active {
+            transform: translateY(1px);
+        }
+
+        .result-container {
+            margin-top: 35px;
+            display: none;
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-box {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .result-item {
+            flex: 1;
+            padding: 20px 10px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .result-item h2 {
+            font-size: 36px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .result-item p {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        .res-years { 
+            background: linear-gradient(135deg, var(--res-years), #e15f41); 
+        }
+        .res-months { 
+            background: linear-gradient(135deg, var(--res-months), #0652dd); 
+        }
+        .res-days { 
+            background: linear-gradient(135deg, var(--res-days), #009432); 
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            .result-box {
+                flex-direction: column;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .result-item h2 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Age Calculator</h1>
+        
+        <div class="input-group">
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" max="">
+            <div class="error-message" id="errorMsg">Please select a valid date of birth.</div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-calc" id="calcBtn">Calculate Age</button>
+            <button class="btn-reset" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-box">
+                <div class="result-item res-years">
+                    <h2 id="resYears">0</h2>
+                    <p>Years</p>
+                </div>
+                <div class="result-item res-months">
+                    <h2 id="resMonths">0</h2>
+                    <p>Months</p>
+                </div>
+                <div class="result-item res-days">
+                    <h2 id="resDays">0</h2>
+                    <p>Days</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dobInput = document.getElementById('dob');
+            const calcBtn = document.getElementById('calcBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const errorMsg = document.getElementById('errorMsg');
+            const resultContainer = document.getElementById('resultContainer');
+            
+            const resYears = document.getElementById('resYears');
+            const resMonths = document.getElementById('resMonths');
+            const resDays = document.getElementById('resDays');
+
+            // Set maximum date as today
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            dobInput.setAttribute('max', todayStr);
+
+            calcBtn.addEventListener('click', calculateAge);
+            resetBtn.addEventListener('click', resetCalc);
+
+            function calculateAge() {
+                const dobValue = dobInput.value;
+                
+                if (!dobValue) {
+                    showError("Please select your date of birth.");
+                    hideResults();
+                    return;
+                }
+
+                // Parse YYYY-MM-DD to avoid timezone shifts
+                const [y1Str, m1Str, d1Str] = dobValue.split('-');
+                const y1 = parseInt(y1Str);
+                const m1 = parseInt(m1Str);
+                const d1 = parseInt(d1Str);
+
+                const now = new Date();
+                const y2 = now.getFullYear();
+                const m2 = now.getMonth() + 1; // 1-12
+                const d2 = now.getDate();
+
+                // Validate that DOB is not in the future
+                const dobDateObj = new Date(y1, m1 - 1, d1);
+                const nowDateObj = new Date(y2, m2 - 1, d2);
+                
+                if (dobDateObj > nowDateObj) {
+                    showError("Date of birth cannot be in the future.");
+                    hideResults();
+                    return;
+                }
+
+                hideError();
+
+                let y3 = y2 - y1;
+                let m3 = m2 - m1;
+                let d3 = d2 - d1;
+
+                if (d3 < 0) {
+                    m3--;
+                    // Get days of the previous month
+                    let prevMonth = m2 - 1;
+                    let yearOfPrevMonth = y2;
+                    if (prevMonth === 0) {
+                        prevMonth = 12;
+                        yearOfPrevMonth--;
+                    }
+                    d3 += getDaysInMonth(yearOfPrevMonth, prevMonth);
+                }
+
+                if (m3 < 0) {
+                    y3--;
+                    m3 += 12;
+                }
+
+                // Animate numbers
+                animateValue(resYears, 0, y3, 1000);
+                animateValue(resMonths, 0, m3, 1000);
+                animateValue(resDays, 0, d3, 1000);
+
+                showResults();
+            }
+
+            function getDaysInMonth(year, month) {
+                return new Date(year, month, 0).getDate();
+            }
+
+            function animateValue(obj, start, end, duration) {
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    obj.innerHTML = Math.floor(progress * (end - start) + start);
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    } else {
+                        obj.innerHTML = end;
+                    }
+                };
+                window.requestAnimationFrame(step);
+            }
+
+            function resetCalc() {
+                dobInput.value = '';
+                hideError();
+                hideResults();
+            }
+
+            function showError(msg) {
+                errorMsg.innerText = msg;
+                errorMsg.style.display = 'block';
+                dobInput.style.borderColor = 'var(--error)';
+            }
+
+            function hideError() {
+                errorMsg.style.display = 'none';
+                dobInput.style.borderColor = '#dfe6e9';
+            }
+
+            function showResults() {
+                // Restart animation
+                resultContainer.style.display = 'none';
+                void resultContainer.offsetWidth; // Force reflow
+                resultContainer.style.display = 'block';
+            }
+
+            function hideResults() {
+                resultContainer.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
